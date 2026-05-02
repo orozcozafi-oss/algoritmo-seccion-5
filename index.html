@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafío: Local vs Nube</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f4f8; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        h1 { color: #2c3e50; }
+        .container { display: flex; gap: 20px; margin-top: 20px; }
+        .zone { width: 300px; min-height: 400px; background: #fff; border: 3px dashed #cbd5e0; border-radius: 15px; padding: 20px; display: flex; flex-direction: column; align-items: center; transition: background 0.3s; }
+        .zone h2 { margin-top: 0; color: #4a5568; }
+        .local-zone { border-color: #48bb78; }
+        .cloud-zone { border-color: #4299e1; }
+        .items-container { margin-top: 20px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 800px; }
+        .item { padding: 12px 20px; background: #2d3748; color: white; border-radius: 8px; cursor: grab; font-weight: bold; user-select: none; }
+        .item:active { cursor: grabbing; }
+        .drop-hover { background: #edf2f7; transform: scale(1.02); }
+        #feedback { margin-top: 20px; font-weight: bold; font-size: 1.2em; min-height: 1.5em; }
+    </style>
+</head>
+<body>
+
+    <h1>Misión: Arquitecto de Datos</h1>
+    <p>Arrastra los datos a su destino correcto para optimizar la aplicación.</p>
+
+    <div class="items-container" id="items">
+        <div class="item" draggable="true" data-type="local" id="pass">Contraseñas Maestras</div>
+        <div class="item" draggable="true" data-type="cloud" id="sync">Sincronización Multidispositivo</div>
+        <div class="item" draggable="true" data-type="local" id="bio">Datos Biométricos (Huella)</div>
+        <div class="item" draggable="true" data-type="cloud" id="bigdata">Análisis de Datos Masivos</div>
+        <div class="item" draggable="true" data-type="local" id="temp">Archivos Temporales de Edición</div>
+        <div class="item" draggable="true" data-type="cloud" id="backup">Copia de Seguridad Global</div>
+    </div>
+
+    <div class="container">
+        <div class="zone local-zone" id="local" ondragover="allowDrop(event)" ondrop="drop(event)">
+            <h2>🏠 Almacenamiento Local</h2>
+            <p><small>Privacidad y Rapidez</small></p>
+        </div>
+
+        <div class="zone cloud-zone" id="cloud" ondragover="allowDrop(event)" ondrop="drop(event)">
+            <h2>☁️ Procesamiento en la Nube</h2>
+            <p><small>Potencia y Acceso Remoto</small></p>
+        </div>
+    </div>
+
+    <div id="feedback"></div>
+
+    <script>
+        function allowDrop(ev) {
+            ev.preventDefault();
+            ev.currentTarget.classList.add('drop-hover');
+        }
+
+        document.querySelectorAll('.zone').forEach(zone => {
+            zone.addEventListener('dragleave', (ev) => {
+                ev.currentTarget.classList.remove('drop-hover');
+            });
+        });
+
+        function drop(ev) {
+            ev.preventDefault();
+            ev.currentTarget.classList.remove('drop-hover');
+            const dataId = ev.dataTransfer.getData("text");
+            const element = document.getElementById(dataId);
+            const targetZone = ev.currentTarget.id;
+            const itemType = element.getAttribute('data-type');
+
+            if (targetZone === itemType) {
+                ev.currentTarget.appendChild(element);
+                showFeedback("¡Correcto! Decisión estratégica.", "#48bb78");
+            } else {
+                showFeedback("¡Error! Eso podría comprometer la seguridad o el rendimiento.", "#f56565");
+            }
+        }
+
+        document.querySelectorAll('.item').forEach(item => {
+            item.addEventListener('dragstart', (ev) => {
+                ev.dataTransfer.setData("text", ev.target.id);
+            });
+        });
+
+        function showFeedback(text, color) {
+            const fb = document.getElementById('feedback');
+            fb.innerText = text;
+            fb.style.color = color;
+        }
+    </script>
+</body>
+</html>
